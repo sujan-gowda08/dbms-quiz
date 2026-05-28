@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS Quiz Portal – 2nd Year Engineering</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);min-height:100vh}
+.screen{display:none}
+.screen.active{display:block}
+.page{min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center}
+.page.top{align-items:flex-start;padding:16px}
+.card{background:rgba(255,255,255,0.07);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:32px;width:100%;max-width:480px}
+.card.wide{max-width:900px}
+h1{color:#fff;font-size:26px;font-weight:700;margin-bottom:6px}
+h2{color:#fff;font-size:20px;font-weight:600;margin-bottom:16px}
+.sub{color:rgba(255,255,255,.6);font-size:14px;margin-bottom:24px}
+label{display:block;color:rgba(255,255,255,.8);font-size:13px;margin-bottom:6px;margin-top:14px}
+input,select{width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:14px;outline:none}
+input::placeholder{color:rgba(255,255,255,.4)}
+select option{background:#1a2a3a;color:#fff}
+.btn{display:block;width:100%;padding:12px;border-radius:10px;border:none;cursor:pointer;font-size:15px;font-weight:600;margin-top:20px;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#4f8ef7,#7c3aed);color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.err{color:#f87171;font-size:13px;margin-top:8px;min-height:18px}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.quiz-meta{color:rgba(255,255,255,.7);font-size:13px}
+.progress-bar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-bottom:20px}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#4f8ef7,#7c3aed);transition:width .3s}
+.question-box{background:rgba(255,255,255,.08);border-radius:12px;padding:20px;margin-bottom:14px}
+.q-tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.q-tag.theory{background:rgba(124,58,237,.35);color:#c4b5fd}
+.q-tag.query{background:rgba(16,185,129,.25);color:#6ee7b7}
+.q-num{color:#7c3aed;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.q-text{color:#fff;font-size:15px;line-height:1.6;margin-bottom:14px}
+.code-block{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:12px 14px;font-family:'Courier New',monospace;font-size:13px;color:#7dd3fc;margin-bottom:14px;white-space:pre-wrap;line-height:1.6}
+.options{display:flex;flex-direction:column;gap:9px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);cursor:pointer;transition:all .2s}
+.option:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.option.selected{background:rgba(79,142,247,.25);border-color:#4f8ef7}
+.opt-label{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.opt-text{color:rgba(255,255,255,.9);font-size:13.5px;line-height:1.5;font-family:'Courier New',monospace}
+.nav-btns{display:flex;gap:10px;margin-top:14px}
+.nav-btn{flex:1;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.nav-btn:hover{background:rgba(255,255,255,.15)}
+.nav-btn.submit{background:linear-gradient(135deg,#10b981,#059669);border:none}
+.timer{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);border-radius:8px;padding:6px 14px;color:#f87171;font-weight:700;font-size:15px}
+.timer.warn{background:rgba(239,68,68,.45);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.result-header{text-align:center;padding:16px 0}
+.score-circle{width:110px;height:110px;border-radius:50%;border:6px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px}
+.score-num{font-size:30px;font-weight:800;color:#fff}
+.score-lbl{font-size:11px;color:rgba(255,255,255,.6)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat-box{background:rgba(255,255,255,.08);border-radius:10px;padding:12px;text-align:center}
+.stat-val{font-size:20px;font-weight:700;color:#fff}
+.stat-lbl{font-size:11px;color:rgba(255,255,255,.5);margin-top:3px}
+.chart-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+canvas{width:100%!important}
+.cert{background:linear-gradient(135deg,#fff9e6,#fff);border:3px solid #d4a017;border-radius:16px;padding:28px 24px;text-align:center;margin-top:20px;position:relative}
+.cert-badge{position:absolute;top:14px;right:14px;width:56px;height:56px}
+.cert-title{font-size:10px;letter-spacing:3px;color:#9a7415;font-weight:700;text-transform:uppercase}
+.cert-h{font-size:23px;font-weight:800;color:#1a1a1a;margin:6px 0}
+.cert-name{font-size:26px;font-weight:800;color:#7c3aed;margin:10px 0;font-style:italic}
+.cert-body{font-size:13px;color:#444;line-height:1.7}
+.cert-score{font-size:18px;font-weight:700;color:#059669;margin:8px 0}
+.cert-footer{margin-top:16px;display:flex;justify-content:space-between;font-size:11px;color:#888;border-top:1px solid #e5cc80;padding-top:10px}
+.q-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}
+.q-dot{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;border:none;color:#fff;transition:transform .1s}
+.q-dot:hover{transform:scale(1.1)}
+.q-dot.ans{background:#4f8ef7}
+.q-dot.unans{background:rgba(255,255,255,.1);color:rgba(255,255,255,.4)}
+.q-dot.current{background:#7c3aed;box-shadow:0 0 0 2px rgba(124,58,237,.5)}
+.q-dot.theory-dot{border-bottom:2px solid #c4b5fd}
+.q-dot.query-dot{border-bottom:2px solid #6ee7b7}
+.palette-title{color:rgba(255,255,255,.5);font-size:11px;margin-bottom:6px}
+.legend{display:flex;gap:16px;margin-bottom:8px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.6)}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.print-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;margin-top:12px;width:100%}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px}
+.badge-pass{background:rgba(16,185,129,.25);color:#6ee7b7}
+.badge-fail{background:rgba(239,68,68,.2);color:#fca5a5}
+.section-divider{text-align:center;color:rgba(255,255,255,.3);font-size:11px;margin:8px 0;letter-spacing:2px}
+@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr)}.q-grid{grid-template-columns:repeat(8,1fr)}.chart-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="page">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:40px;margin-bottom:8px">🗄️</div>
+        <h1>DBMS Quiz Portal</h1>
+        <p class="sub">2nd Year Engineering · Database Management Systems</p>
+      </div>
+      <label>Full Name</label>
+      <input type="text" id="username" placeholder="Enter your full name" autocomplete="off">
+      <label>USN (University Seat Number)</label>
+      <input type="text" id="usn" placeholder="e.g. 1XX23CS045" autocomplete="off">
+      <label>Branch</label>
+      <select id="branch">
+        <option value="">Select Your Branch</option>
+        <option value="CSE">CSE – Computer Science &amp; Engineering</option>
+        <option value="AIML">AIML – Artificial Intelligence &amp; Machine Learning</option>
+        <option value="ME">ME – Mechanical Engineering</option>
+        <option value="ECE">ECE – Electronics &amp; Communication Engineering</option>
+      </select>
+      <label>Test Password</label>
+      <input type="password" id="password" placeholder="Enter password given by instructor" autocomplete="off">
+      <div class="err" id="loginErr"></div>
+      <button class="btn btn-primary" onclick="startQuiz()">Start Test →</button>
+      <p style="color:rgba(255,255,255,.35);font-size:11px;margin-top:14px;text-align:center;line-height:1.6">
+        50 Questions &nbsp;·&nbsp; 25 Theory + 25 SQL Queries &nbsp;·&nbsp; 60 Minutes<br>
+        All students receive the same question set
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="screen">
+  <div class="page top">
+    <div class="card wide">
+      <div class="quiz-header">
+        <div>
+          <h2 style="margin:0;font-size:17px">DBMS Online Test – 2nd Year Engineering</h2>
+          <div class="quiz-meta" id="userInfo"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="timer" id="timer">60:00</div>
+          <div class="quiz-meta" id="qCounter">Q 1 / 50</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:2%"></div></div>
+      <div id="questionBox" class="question-box"></div>
+      <div class="palette-title">Question Palette – click any number to jump</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#4f8ef7"></div>Answered</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,.1)"></div>Unanswered</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>Current</div>
+        <div class="legend-item"><div class="legend-dot" style="background:transparent;border-bottom:2px solid #c4b5fd;width:10px;height:8px"></div>Theory</div>
+        <div class="legend-item"><div class="legend-dot" style="background:transparent;border-bottom:2px solid #6ee7b7;width:10px;height:8px"></div>SQL Query</div>
+      </div>
+      <div class="q-grid" id="qPalette"></div>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="prevQ()">← Prev</button>
+        <button class="nav-btn" onclick="nextQ()">Next →</button>
+        <button class="nav-btn submit" onclick="confirmSubmit()">Submit Test ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="screen">
+  <div class="page top">
+    <div class="card wide">
+      <div class="result-header">
+        <div class="score-circle" id="scoreCircle">
+          <span class="score-num" id="scoreNum">0</span>
+          <span class="score-lbl">/ 50</span>
+        </div>
+        <h1 id="resultTitle">Test Completed!</h1>
+        <p style="color:rgba(255,255,255,.6);font-size:13px;margin-top:4px" id="resultSub"></p>
+        <span class="badge" id="passBadge"></span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="sCorrect" style="color:#10b981"></div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-val" id="sWrong" style="color:#ef4444"></div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-box"><div class="stat-val" id="sSkipped" style="color:#f59e0b"></div><div class="stat-lbl">Skipped</div></div>
+        <div class="stat-box"><div class="stat-val" id="sPercent" style="color:#4f8ef7"></div><div class="stat-lbl">Percentage</div></div>
+        <div class="stat-box"><div class="stat-val" id="sBranch" style="color:#a78bfa"></div><div class="stat-lbl">Branch</div></div>
+        <div class="stat-box"><div class="stat-val" id="sTime" style="color:#34d399"></div><div class="stat-lbl">Time Taken</div></div>
+      </div>
+      <div class="chart-wrap">
+        <div><p style="color:rgba(255,255,255,.6);font-size:12px;text-align:center;margin-bottom:6px">Overall Result</p><canvas id="doughnutChart"></canvas></div>
+        <div><p style="color:rgba(255,255,255,.6);font-size:12px;text-align:center;margin-bottom:6px">Theory vs SQL Score</p><canvas id="barChart"></canvas></div>
+      </div>
+      <div id="certContainer"></div>
+      <button class="print-btn" onclick="printCert()">🖨️ Print / Save Certificate as PDF</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const TEST_PASSWORD = "dbms2024";
+const TOTAL_TIME = 60 * 60;
+
+// ── 25 THEORY QUESTIONS (index 0–24) ─────────────────────────────────────────
+// ── 25 SQL QUERY QUESTIONS (index 25–49) ─────────────────────────────────────
+const questions = [
+  // ───────────────── THEORY (1–25) ──────────────────────────────────────────
+  {type:"theory",
+   q:"What does DBMS stand for?",
+   opts:["Database Management System","Data Base Management Software","Database Managing System","Data Binary Management System"],ans:0},
+  {type:"theory",
+   q:"Which of the following is NOT a type of database model?",
+   opts:["Relational Model","Network Model","Hierarchical Model","Circular Model"],ans:3},
+  {type:"theory",
+   q:"Normalization is primarily used to:",
+   opts:["Speed up SELECT queries","Reduce data redundancy and anomalies","Encrypt sensitive data","Increase the number of tables"],ans:1},
+  {type:"theory",
+   q:"Which Normal Form removes partial functional dependencies?",
+   opts:["1NF","2NF","3NF","BCNF"],ans:1},
+  {type:"theory",
+   q:"ACID properties in DBMS stand for:",
+   opts:["Atomicity, Consistency, Isolation, Durability","Access, Control, Integrity, Data","Atomicity, Concurrency, Integration, Durability","None of the above"],ans:0},
+  {type:"theory",
+   q:"A foreign key in a table:",
+   opts:["Uniquely identifies each row in that table","References the primary key of another table","Can never be NULL","Must be an integer"],ans:1},
+  {type:"theory",
+   q:"What is a deadlock in DBMS?",
+   opts:["When a query takes too long to execute","When two transactions wait indefinitely for each other to release locks","When a table has no primary key","When disk space is full"],ans:1},
+  {type:"theory",
+   q:"Two-Phase Locking (2PL) protocol is used for:",
+   opts:["Database backup","Concurrency control to ensure serializability","Data encryption","Index creation"],ans:1},
+  {type:"theory",
+   q:"In the E-R model, a weak entity is one that:",
+   opts:["Has no attributes","Does not have a primary key of its own","Has only one attribute","Cannot participate in relationships"],ans:1},
+  {type:"theory",
+   q:"Which of the following best defines a transaction?",
+   opts:["A single SELECT statement","A logical unit of work that must be fully completed or fully rolled back","A stored procedure","An index operation on a table"],ans:1},
+  {type:"theory",
+   q:"The degree of a relation is:",
+   opts:["Number of tuples (rows)","Number of attributes (columns)","Number of primary keys","Number of foreign keys"],ans:1},
+  {type:"theory",
+   q:"Cardinality of a relation refers to:",
+   opts:["Number of attributes","Number of tuples (rows)","Number of candidate keys","Number of indexes"],ans:1},
+  {type:"theory",
+   q:"BCNF (Boyce–Codd Normal Form) is a stricter version of:",
+   opts:["1NF","2NF","3NF","4NF"],ans:2},
+  {type:"theory",
+   q:"Which of the following is a DDL (Data Definition Language) command?",
+   opts:["SELECT","INSERT","CREATE TABLE","UPDATE"],ans:2},
+  {type:"theory",
+   q:"The ROLLBACK command in SQL is used to:",
+   opts:["Save all changes permanently","Undo all changes made in the current transaction","Delete a table","Create a savepoint"],ans:1},
+  {type:"theory",
+   q:"A view in a relational database is:",
+   opts:["A physical copy of a table","A virtual table defined by a query","A type of index","A stored procedure"],ans:1},
+  {type:"theory",
+   q:"Which type of JOIN returns only matching rows from both tables?",
+   opts:["LEFT OUTER JOIN","RIGHT OUTER JOIN","FULL OUTER JOIN","INNER JOIN"],ans:3},
+  {type:"theory",
+   q:"Referential integrity is maintained by:",
+   opts:["Primary key constraint","Foreign key constraint","Unique key constraint","CHECK constraint"],ans:1},
+  {type:"theory",
+   q:"In DBMS, a schema refers to:",
+   opts:["The actual data stored in a database","The logical structure / design of the database","A backup of the database","A SELECT query result"],ans:1},
+  {type:"theory",
+   q:"Which of these is a NoSQL database?",
+   opts:["MySQL","Oracle DB","PostgreSQL","MongoDB"],ans:3},
+  {type:"theory",
+   q:"The concept of 'data independence' in DBMS means:",
+   opts:["Data is stored independently on each computer","Changes to data storage do not affect the application program","Data is encrypted independently","Data can be accessed without any query language"],ans:1},
+  {type:"theory",
+   q:"Which of the following is an example of a DCL (Data Control Language) command?",
+   opts:["CREATE","ALTER","GRANT","INSERT"],ans:2},
+  {type:"theory",
+   q:"An index in a database is used to:",
+   opts:["Enforce referential integrity","Speed up data retrieval operations","Store BLOB data","Compress table storage"],ans:1},
+  {type:"theory",
+   q:"What does OLAP stand for?",
+   opts:["Online Logical Application Processing","Online Analytical Processing","Offline Analytical Processing","Online Algebraic Processing"],ans:1},
+  {type:"theory",
+   q:"Which normal form deals with multi-valued dependencies?",
+   opts:["1NF","2NF","3NF","4NF"],ans:3},
+
+  // ────────────── SQL QUERY QUESTIONS (26–50) ────────────────────────────────
+  {type:"query",
+   q:"Which query correctly retrieves all columns from a table named 'students'?",
+   code:"-- Which option is correct?\n(A) FETCH * FROM students;\n(B) SELECT * FROM students;\n(C) GET ALL FROM students;\n(D) DISPLAY students.*",
+   opts:["FETCH * FROM students;","SELECT * FROM students;","GET ALL FROM students;","DISPLAY students.*"],ans:1},
+  {type:"query",
+   q:"What will the following query return?",
+   code:"SELECT COUNT(*) FROM employees\nWHERE department = 'CSE';",
+   opts:["Names of all CSE employees","Number of employees in CSE department","Sum of salaries in CSE","All columns of CSE employees"],ans:1},
+  {type:"query",
+   q:"Which query finds students whose name starts with 'A'?",
+   code:"-- Table: students(usn, name, branch, marks)",
+   opts:["SELECT * FROM students WHERE name = 'A%';","SELECT * FROM students WHERE name LIKE 'A%';","SELECT * FROM students WHERE name STARTS 'A';","SELECT * FROM students WHERE name IN ('A%');"],ans:1},
+  {type:"query",
+   q:"What is the output of this query if the table has 5 rows with marks: 80, 90, 70, 85, 95?",
+   code:"SELECT AVG(marks) FROM students;",
+   opts:["420","84","95","80"],ans:1},
+  {type:"query",
+   q:"Which SQL query will delete all rows from 'students' table without deleting the table itself?",
+   code:"-- Choose the correct statement",
+   opts:["DROP TABLE students;","DELETE FROM students;","REMOVE ALL FROM students;","TRUNCATE students; (both B and D are correct)"],ans:3},
+  {type:"query",
+   q:"What does this query do?",
+   code:"SELECT branch, COUNT(*) AS total\nFROM students\nGROUP BY branch\nHAVING COUNT(*) > 10;",
+   opts:["Lists all branches","Lists branches having more than 10 students","Lists the 10th student per branch","Deletes branches with fewer than 10 students"],ans:1},
+  {type:"query",
+   q:"Find the correct query to retrieve the 2nd highest marks from a students table.",
+   code:"-- Table: students(usn, name, marks)",
+   opts:[
+     "SELECT MAX(marks) FROM students WHERE marks < (SELECT MAX(marks) FROM students);",
+     "SELECT 2ND MAX(marks) FROM students;",
+     "SELECT marks FROM students ORDER BY marks LIMIT 1 OFFSET 2;",
+     "SELECT TOP 2 marks FROM students;"
+   ],ans:0},
+  {type:"query",
+   q:"What will this query output?",
+   code:"SELECT name, marks\nFROM students\nORDER BY marks DESC\nLIMIT 3;",
+   opts:["Bottom 3 students by marks","Top 3 students by marks","3 random students","Students with marks = 3"],ans:1},
+  {type:"query",
+   q:"Which query correctly performs an INNER JOIN?",
+   code:"-- Tables: students(usn, name, branch_id)\n--         branches(branch_id, branch_name)",
+   opts:[
+     "SELECT s.name, b.branch_name FROM students s INNER JOIN branches b ON s.branch_id = b.branch_id;",
+     "SELECT s.name, b.branch_name FROM students s, branches b;",
+     "SELECT * FROM students JOIN branches;",
+     "SELECT name FROM students MERGE branches ON branch_id;"
+   ],ans:0},
+  {type:"query",
+   q:"What does the following query do?",
+   code:"UPDATE students\nSET marks = marks + 5\nWHERE branch = 'CSE';",
+   opts:["Adds a new column 'marks' to CSE students","Increases marks by 5 for all CSE students","Sets all CSE students marks to 5","Deletes students with marks < 5 in CSE"],ans:1},
+  {type:"query",
+   q:"Which query inserts a new student record?",
+   code:"-- Table: students(usn VARCHAR, name VARCHAR, branch VARCHAR, marks INT)",
+   opts:[
+     "ADD INTO students VALUES ('1XX23CS01','Rahul','CSE',88);",
+     "INSERT INTO students VALUES ('1XX23CS01','Rahul','CSE',88);",
+     "INSERT students ('1XX23CS01','Rahul','CSE',88);",
+     "PUT INTO students ('1XX23CS01','Rahul','CSE',88);"
+   ],ans:1},
+  {type:"query",
+   q:"What is the result of this query?",
+   code:"SELECT DISTINCT branch FROM students;",
+   opts:["Returns all rows including duplicates","Returns unique branch names only","Returns count of each branch","Returns the first branch only"],ans:1},
+  {type:"query",
+   q:"Which clause is used to filter results AFTER grouping?",
+   code:"SELECT branch, AVG(marks)\nFROM students\nGROUP BY branch\n_____ AVG(marks) > 75;",
+   opts:["WHERE","FILTER","HAVING","CONDITION"],ans:2},
+  {type:"query",
+   q:"What does the following subquery return?",
+   code:"SELECT name FROM students\nWHERE marks > (SELECT AVG(marks) FROM students);",
+   opts:["Students with marks equal to average","Students with marks above average","Students with marks below average","The average marks value"],ans:1},
+  {type:"query",
+   q:"What is wrong with this SQL query?",
+   code:"SELECT name, AVG(marks)\nFROM students;",
+   opts:["Nothing is wrong","'name' must be in GROUP BY or an aggregate function","AVG is not a valid function","FROM clause is missing table alias"],ans:1},
+  {type:"query",
+   q:"Which query creates a table 'courses' with correct syntax?",
+   code:"-- course_id INT primary key, course_name VARCHAR(50), credits INT",
+   opts:[
+     "MAKE TABLE courses (course_id INT PRIMARY KEY, course_name VARCHAR(50), credits INT);",
+     "CREATE TABLE courses (course_id INT PRIMARY KEY, course_name VARCHAR(50), credits INT);",
+     "CREATE courses TABLE (course_id INT KEY, course_name VARCHAR(50), credits INT);",
+     "NEW TABLE courses (course_id INT, course_name VARCHAR(50), credits INT);"
+   ],ans:1},
+  {type:"query",
+   q:"What will this query return if no student has marks > 100?",
+   code:"SELECT name FROM students\nWHERE marks > 100;",
+   opts:["Error","NULL","Empty result set (0 rows)","All student names"],ans:2},
+  {type:"query",
+   q:"Which query adds a new column 'email' to the students table?",
+   code:"-- Existing table: students(usn, name, branch, marks)",
+   opts:[
+     "UPDATE TABLE students ADD email VARCHAR(100);",
+     "ALTER TABLE students ADD email VARCHAR(100);",
+     "MODIFY TABLE students ADD COLUMN email VARCHAR(100);",
+     "INSERT COLUMN email INTO students;"
+   ],ans:1},
+  {type:"query",
+   q:"What does this query return?",
+   code:"SELECT name FROM students\nWHERE marks BETWEEN 70 AND 90;",
+   opts:["Students with marks > 70 and < 90 (exclusive)","Students with marks >= 70 and <= 90 (inclusive)","Students outside the 70–90 range","Students with exactly 70 or 90 marks"],ans:1},
+  {type:"query",
+   q:"Identify the correct query to drop the 'email' column from students.",
+   code:"-- Remove email column from students table",
+   opts:[
+     "DELETE COLUMN email FROM students;",
+     "REMOVE email FROM students;",
+     "ALTER TABLE students DROP COLUMN email;",
+     "UPDATE students DROP email;"
+   ],ans:2},
+  {type:"query",
+   q:"What will the following query output?",
+   code:"SELECT name, marks,\n  CASE\n    WHEN marks >= 90 THEN 'A'\n    WHEN marks >= 75 THEN 'B'\n    ELSE 'C'\n  END AS grade\nFROM students;",
+   opts:["Only students with grade A","Marks and a calculated grade column for each student","Updates the marks column","Deletes students with grade C"],ans:1},
+  {type:"query",
+   q:"Which query uses a LEFT JOIN correctly?",
+   code:"-- Return all students and their enrolled course (if any)\n-- students(usn, name), enrollments(usn, course_id)",
+   opts:[
+     "SELECT s.name, e.course_id FROM students s RIGHT JOIN enrollments e ON s.usn = e.usn;",
+     "SELECT s.name, e.course_id FROM students s LEFT JOIN enrollments e ON s.usn = e.usn;",
+     "SELECT s.name, e.course_id FROM students s INNER JOIN enrollments e ON s.usn = e.usn;",
+     "SELECT s.name, e.course_id FROM students s FULL JOIN enrollments e;"
+   ],ans:1},
+  {type:"query",
+   q:"What does the following query do?",
+   code:"CREATE INDEX idx_branch\nON students(branch);",
+   opts:["Creates a new column called idx_branch","Creates an index on the branch column to speed up queries","Deletes the branch column","Renames the branch column"],ans:1},
+  {type:"query",
+   q:"What is the result of this query?",
+   code:"SELECT name FROM students\nWHERE usn IN\n  (SELECT usn FROM enrollments\n   WHERE course_id = 'CS301');",
+   opts:["All students","Students enrolled in course CS301","Students NOT enrolled in CS301","The course details of CS301"],ans:1},
+  {type:"query",
+   q:"Which of the following correctly creates a VIEW of top-scoring students?",
+   code:"-- Show name and marks of students scoring >= 85",
+   opts:[
+     "MAKE VIEW top_students AS SELECT name, marks FROM students WHERE marks >= 85;",
+     "CREATE VIEW top_students AS SELECT name, marks FROM students WHERE marks >= 85;",
+     "VIEW top_students = SELECT name, marks FROM students WHERE marks >= 85;",
+     "DEFINE VIEW top_students SELECT name, marks FROM students WHERE marks >= 85;"
+   ],ans:1}
+];
+
+let currentUser = {}, answers = new Array(50).fill(-1), currentQ = 0;
+let timerInterval, timeLeft = TOTAL_TIME, startTime;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  const u = document.getElementById('username').value.trim();
+  const usn = document.getElementById('usn').value.trim();
+  const branch = document.getElementById('branch').value;
+  const pwd = document.getElementById('password').value;
+  const err = document.getElementById('loginErr');
+  if (!u) { err.textContent = 'Please enter your full name.'; return; }
+  if (!usn) { err.textContent = 'Please enter your USN.'; return; }
+  if (!branch) { err.textContent = 'Please select your branch.'; return; }
+  if (pwd !== TEST_PASSWORD) { err.textContent = 'Incorrect password. Contact your instructor.'; return; }
+  currentUser = { name: u, usn: usn.toUpperCase(), branch };
+  answers = new Array(50).fill(-1);
+  currentQ = 0;
+  timeLeft = TOTAL_TIME;
+  startTime = Date.now();
+  showScreen('quizScreen');
+  document.getElementById('userInfo').textContent = `${u}  |  ${usn.toUpperCase()}  |  ${branch}`;
+  renderQuestion();
+  renderPalette();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const s = String(timeLeft%60).padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.textContent = m+':'+s;
+    if (timeLeft <= 300) el.classList.add('warn');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(); }
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qCounter').textContent = `Q ${currentQ+1} / 50`;
+  document.getElementById('progressFill').style.width = ((currentQ+1)/50*100)+'%';
+  const labels = ['A','B','C','D'];
+  let html = `<div class="q-num">Question ${currentQ+1} of 50</div>`;
+  html += `<span class="q-tag ${q.type}">${q.type === 'theory' ? '📚 Theory' : '💻 SQL Query'}</span>`;
+  html += `<div class="q-text">${q.q}</div>`;
+  if (q.code) html += `<div class="code-block">${escHtml(q.code)}</div>`;
+  html += '<div class="options">';
+  q.opts.forEach((o, i) => {
+    const sel = answers[currentQ] === i ? ' selected' : '';
+    html += `<div class="option${sel}" onclick="selectAns(${i})">
+      <div class="opt-label">${labels[i]}</div>
+      <div class="opt-text">${escHtml(o)}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('questionBox').innerHTML = html;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function selectAns(i) {
+  answers[currentQ] = i;
+  renderQuestion();
+  renderPalette();
+}
+
+function renderPalette() {
+  let html = '';
+  questions.forEach((q, i) => {
+    const typeCls = q.type === 'theory' ? 'theory-dot' : 'query-dot';
+    const stateCls = i === currentQ ? 'current' : (answers[i] >= 0 ? 'ans' : 'unans');
+    html += `<button class="q-dot ${stateCls} ${typeCls}" onclick="jumpTo(${i})">${i+1}</button>`;
+  });
+  document.getElementById('qPalette').innerHTML = html;
+}
+
+function jumpTo(i) { currentQ = i; renderQuestion(); renderPalette(); }
+function prevQ() { if (currentQ > 0) { currentQ--; renderQuestion(); renderPalette(); } }
+function nextQ() { if (currentQ < 49) { currentQ++; renderQuestion(); renderPalette(); } else confirmSubmit(); }
+
+function confirmSubmit() {
+  const unanswered = answers.filter(a => a < 0).length;
+  const msg = unanswered > 0
+    ? `You have ${unanswered} unanswered question(s). Are you sure you want to submit?`
+    : 'Submit the test now? You cannot change answers after submission.';
+  if (confirm(msg)) submitQuiz();
+}
+
+function submitQuiz() {
+  clearInterval(timerInterval);
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const min = Math.floor(elapsed/60), sec = elapsed%60;
+
+  let correct = 0, theoryCorrect = 0, queryCorrect = 0;
+  questions.forEach((q, i) => {
+    if (answers[i] === q.ans) {
+      correct++;
+      if (q.type === 'theory') theoryCorrect++;
+      else queryCorrect++;
+    }
+  });
+  const wrong = answers.filter((a,i) => a >= 0 && a !== questions[i].ans).length;
+  const skipped = answers.filter(a => a < 0).length;
+  const pct = Math.round(correct/50*100);
+  const pass = pct >= 40;
+
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scoreCircle').style.borderColor = pass ? '#10b981' : '#ef4444';
+  document.getElementById('resultTitle').textContent = pass ? '🎉 Congratulations!' : 'Test Completed';
+  document.getElementById('resultSub').textContent = `${currentUser.name}  ·  ${currentUser.usn}  ·  ${currentUser.branch}`;
+  document.getElementById('passBadge').textContent = pass ? '✓ PASSED' : '✗ FAILED';
+  document.getElementById('passBadge').className = 'badge ' + (pass ? 'badge-pass' : 'badge-fail');
+  document.getElementById('sCorrect').textContent = correct;
+  document.getElementById('sWrong').textContent = wrong;
+  document.getElementById('sSkipped').textContent = skipped;
+  document.getElementById('sPercent').textContent = pct + '%';
+  document.getElementById('sBranch').textContent = currentUser.branch;
+  document.getElementById('sTime').textContent = min + 'm ' + sec + 's';
+
+  showScreen('resultScreen');
+
+  setTimeout(() => {
+    // Doughnut chart
+    new Chart(document.getElementById('doughnutChart').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Correct','Wrong','Skipped'],
+        datasets: [{ data: [correct, wrong, skipped], backgroundColor: ['#10b981','#ef4444','#f59e0b'], borderWidth: 0, hoverOffset: 8 }]
+      },
+      options: { responsive:true, plugins: {
+        legend: { position:'bottom', labels:{ color:'#fff', font:{size:11}, padding:12 } }
+      }, cutout:'60%' }
+    });
+
+    // Bar chart – theory vs query
+    new Chart(document.getElementById('barChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Theory (25)','SQL Queries (25)'],
+        datasets: [{
+          label: 'Correct Answers',
+          data: [theoryCorrect, queryCorrect],
+          backgroundColor: ['rgba(124,58,237,0.7)','rgba(16,185,129,0.7)'],
+          borderRadius: 6,
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero:true, max:25, ticks:{ color:'rgba(255,255,255,.6)', stepSize:5 }, grid:{ color:'rgba(255,255,255,.1)' } },
+          x: { ticks:{ color:'rgba(255,255,255,.6)' }, grid:{ display:false } }
+        },
+        plugins: { legend:{ display:false } }
+      }
+    });
+
+    renderCert(correct, theoryCorrect, queryCorrect, pct, pass, min+'m '+sec+'s');
+  }, 400);
+}
+
+function renderCert(correct, theory, query, pct, pass, time) {
+  if (!pass) {
+    document.getElementById('certContainer').innerHTML =
+      `<div style="text-align:center;padding:18px;color:rgba(255,255,255,.45);font-size:13px;border:1px dashed rgba(255,255,255,.15);border-radius:10px;margin-top:12px">
+        Certificate is awarded to students who score ≥ 40%.<br>
+        You scored <strong style="color:#f87171">${pct}%</strong>. Revise the topics and try again!
+      </div>`;
+    return;
+  }
+  const grade = pct >= 90 ? 'Distinction' : pct >= 75 ? 'First Class' : pct >= 60 ? 'Second Class' : 'Pass';
+  const today = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('certContainer').innerHTML = `
+    <div class="cert" id="certificate">
+      <svg class="cert-badge" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="28" fill="none" stroke="#d4a017" stroke-width="2"/>
+        <circle cx="30" cy="30" r="22" fill="#fef9c3" opacity="0.5"/>
+        <text x="30" y="26" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">DBMS</text>
+        <text x="30" y="36" text-anchor="middle" font-size="8" fill="#92400e">2nd Year</text>
+        <polygon points="30,8 32,20 30,17 28,20" fill="#d4a017"/>
+      </svg>
+      <div class="cert-title">Certificate of Achievement</div>
+      <div class="cert-h">Database Management Systems</div>
+      <div class="cert-h" style="font-size:14px;font-weight:400;color:#666;margin-top:-4px">Online Assessment — 2nd Year Engineering</div>
+      <div style="color:#888;font-size:13px;margin:10px 0 4px">This is to certify that</div>
+      <div class="cert-name">${currentUser.name}</div>
+      <div class="cert-body">USN: <strong>${currentUser.usn}</strong> &nbsp;|&nbsp; Branch: <strong>${currentUser.branch}</strong></div>
+      <div class="cert-body" style="margin-top:8px">
+        has successfully completed the <strong>DBMS Online Test</strong> comprising<br>
+        25 Theory questions and 25 SQL Query questions.
+      </div>
+      <div class="cert-score">
+        Score: ${correct}/50 &nbsp;·&nbsp; ${pct}% &nbsp;·&nbsp;
+        Theory: ${theory}/25 &nbsp;·&nbsp; SQL: ${query}/25
+      </div>
+      <div style="display:inline-block;background:#d4a017;color:#fff;padding:4px 18px;border-radius:20px;font-size:13px;font-weight:700;margin:6px 0">${grade}</div>
+      <div class="cert-footer">
+        <span>Date: ${today}</span>
+        <span>Time: ${time}</span>
+        <span>DBMS Quiz Portal</span>
+      </div>
+    </div>`;
+}
+
+function printCert() {
+  const cert = document.getElementById('certificate');
+  if (!cert) { alert('Certificate is only available for students who pass (score ≥ 40%).'); return; }
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>DBMS Certificate – ${currentUser.name}</title>
+  <style>
+    body{font-family:'Segoe UI',sans-serif;padding:40px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .cert{background:linear-gradient(135deg,#fff9e6,#fff);border:3px solid #d4a017;border-radius:16px;padding:40px 36px;text-align:center;max-width:700px;margin:0 auto;position:relative}
+    .cert-badge{position:absolute;top:16px;right:16px;width:60px;height:60px}
+    .cert-title{font-size:10px;letter-spacing:3px;color:#9a7415;font-weight:700;text-transform:uppercase}
+    .cert-h{font-size:24px;font-weight:800;color:#1a1a1a;margin:8px 0}
+    .cert-name{font-size:30px;font-weight:800;color:#7c3aed;margin:12px 0;font-style:italic}
+    .cert-body{font-size:14px;color:#444;line-height:1.8}
+    .cert-score{font-size:18px;font-weight:700;color:#059669;margin:10px 0}
+    .cert-footer{margin-top:18px;display:flex;justify-content:space-between;font-size:11px;color:#888;border-top:1px solid #e5cc80;padding-top:10px}
+  </style></head><body>
+  ${cert.outerHTML}
+  <script>window.onload=function(){window.print()}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+</script>
+</body>
+</html>
